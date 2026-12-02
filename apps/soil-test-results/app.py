@@ -224,30 +224,34 @@ def layout():
                 html.Div(className="filter-cell filter-wide", children=[
                     html.Label("Lab sample number", className="filter-label"), dcc.Dropdown(id="f-labs", multi=True)]),
             ]),
-            dcc.Loading(type="dot", color=core.COLORS["green"], children=html.Section(
-                id="exec-panel", className="panel executive-panel")),
+            # Farm summary: title on the left, export controls on the right.
+            html.Section(id="exec-panel", className="panel executive-panel", children=[
+                html.Div(className="executive-header", children=[
+                    dcc.Loading(type="dot", color=core.COLORS["green"], parent_className="executive-title",
+                                children=html.Div(id="exec-title")),
+                    html.Div(className="export-box", children=[
+                        html.Div("Export report", className="export-title"),
+                        html.P("One landscape page per test with chart, summary table and commentary.",
+                               className="subtle"),
+                        dcc.Checklist(id="export-genie", className="check", value=["genie"], options=[
+                            {"label": " Add a Genie trend commentary page at the end (takes up to a minute)",
+                             "value": "genie"}]),
+                        html.Div(className="btn-row", children=[
+                            html.Button("Prepare PDF / Word export", id="btn-prepare", className="btn btn-primary"),
+                            html.Button("Download PDF", id="btn-pdf", className="btn btn-light", disabled=True),
+                            html.Button("Download Word", id="btn-docx", className="btn btn-light", disabled=True),
+                            html.Button("Download summary (CSV)", id="btn-csv", className="btn btn-light"),
+                        ]),
+                        dcc.Loading(type="dot", color=core.COLORS["green"],
+                                    children=html.Div(id="export-msg", className="subtle export-msg")),
+                    ]),
+                ]),
+            ]),
             html.Nav(className="tabs", children=[
                 html.Button("Report", id={"tab": "report"}, className="tab-btn active", n_clicks=0),
                 html.Button("Trend commentary", id={"tab": "genie"}, className="tab-btn", n_clicks=0),
             ]),
             html.Div(id="tab-report", className="tab-body", children=[
-                html.Section(className="card export-card", children=[
-                    html.Div(className="section-head", children=[html.Div(className="section-head-main", children=[
-                        html.H2("Export report"),
-                        html.P("One landscape page per test with chart, summary table and commentary.",
-                               className="subtle")])]),
-                    dcc.Checklist(id="export-genie", className="check", value=["genie"], options=[
-                        {"label": " Add a Genie trend commentary page at the end (takes up to a minute)",
-                         "value": "genie"}]),
-                    html.Div(className="btn-row", children=[
-                        html.Button("Prepare PDF / Word export", id="btn-prepare", className="btn btn-primary"),
-                        html.Button("Download PDF", id="btn-pdf", className="btn btn-light", disabled=True),
-                        html.Button("Download Word", id="btn-docx", className="btn btn-light", disabled=True),
-                        html.Button("Download summary (CSV)", id="btn-csv", className="btn btn-light"),
-                    ]),
-                    dcc.Loading(type="dot", color=core.COLORS["green"],
-                                children=html.Div(id="export-msg", className="subtle export-msg")),
-                ]),
                 dcc.Loading(type="dot", color=core.COLORS["green"], children=html.Div(id="report-body")),
             ]),
             html.Div(id="tab-genie", className="tab-body", style={"display": "none"}, children=[
@@ -330,7 +334,7 @@ FILTERS = [Input("f-farm", "value"), Input("f-core", "value"), Input("f-year-fro
 FILTER_STATES = [State(i.component_id, i.component_property) for i in FILTERS]
 
 
-@app.callback(Output("exec-panel", "children"), Output("report-body", "children"),
+@app.callback(Output("exec-title", "children"), Output("report-body", "children"),
               Output("reportScopeLabel", "children"), Output("crisp-period", "children"),
               Output("export-id", "data"), Output("export-msg", "children", allow_duplicate=True),
               *FILTERS, prevent_initial_call="initial_duplicate")
@@ -345,21 +349,7 @@ def render_report(*args):
         raise PreventUpdate
     if "empty" in sel:
         return [html.H2("No results"), html.P(sel["empty"], className="warn")], None, no_update, no_update, *reset
-    statuses = [core.range_status(t, sel["annual"], sel["farm_ranges"].loc[t] if t in sel["farm_ranges"].index
-                                  else None) for t in sel["tests"]]
-    n_in = statuses.count("good")
-    n_rated = sum(s != "none" for s in statuses)
-    pill = "status-good" if n_in == n_rated else ("status-watch" if n_in >= n_rated / 2 else "status-bad")
-    exec_panel = [
-        html.Div(className="executive-header", children=[
-            html.Div(className="executive-title", children=[
-                html.H2(sel["title"]),
-                html.P(sel["subtitle"], className="subtle"),
-            ]),
-            html.Span(f"{n_in} of {n_rated} tests within optimum (latest year)",
-                      className=f"status-pill {pill}"),
-        ]),
-    ]
+    exec_panel = [html.H2(sel["title"]), html.P(sel["subtitle"], className="subtle")]
     cards = [test_card(t, sel) for t in sel["tests"]]
     return (exec_panel, cards, sel["customer_name"], f"Test years {sel['y0']}-{sel['y1']}", *reset)
 
