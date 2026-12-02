@@ -192,6 +192,10 @@ def layout():
     o = core.load_filter_options()
     dd = dict(clearable=False)
     d = default_selection(o)
+    # Seed each dropdown with options that contain its default value: Dash 4 dropdowns clear
+    # any value that is not in their options, so empty initial options would wipe the defaults.
+    seg_opts, mgr_opts, farm_opts = cascade(d["farm_type"], d["segment"], d["manager"])
+    core_opts, core_value = core_lengths(d["farm"])
     return html.Div(id="app-root", children=[
         dcc.Store(id="active-tab", data="report"),
         dcc.Store(id="genie-state", data={"context": None, "conversation_id": None, "messages": []}),
@@ -204,13 +208,13 @@ def layout():
                 filter_cell("Test year to", dcc.Dropdown(id="f-year-to", options=opts(YEARS), value=YEARS[-1], **dd)),
                 filter_cell("Farm type", dcc.Dropdown(id="f-farm-type", options=with_all(o["farm_type"].dropna().unique()),
                                                       value=d["farm_type"], **dd)),
-                filter_cell("Customer segment", dcc.Dropdown(id="f-segment", value=d["segment"], **dd)),
-                filter_cell("Agri manager", dcc.Dropdown(id="f-manager", value=d["manager"], **dd)),
+                filter_cell("Customer segment", dcc.Dropdown(id="f-segment", options=seg_opts, value=d["segment"], **dd)),
+                filter_cell("Agri manager", dcc.Dropdown(id="f-manager", options=mgr_opts, value=d["manager"], **dd)),
                 html.Div(className="filter-cell filter-wide", children=[
                     html.Label("Farm", className="filter-label"),
-                    dcc.Dropdown(id="f-farm", value=d["farm"], searchable=True,
+                    dcc.Dropdown(id="f-farm", options=farm_opts, value=d["farm"], searchable=True,
                                  placeholder="Type a farm name or number...")]),
-                filter_cell("Core length", dcc.Dropdown(id="f-core", **dd)),
+                filter_cell("Core length", dcc.Dropdown(id="f-core", options=core_opts, value=core_value, **dd)),
             ]),
             html.Section(id="detail-filters", className="panel filters filters-detail", children=[
                 html.Div(className="filter-cell filter-wide", children=[
