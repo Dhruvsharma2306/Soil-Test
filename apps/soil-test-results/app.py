@@ -224,27 +224,27 @@ def layout():
                 html.Div(className="filter-cell filter-wide", children=[
                     html.Label("Lab sample number", className="filter-label"), dcc.Dropdown(id="f-labs", multi=True)]),
             ]),
-            # Farm summary: title on the left, export controls on the right.
-            html.Section(id="exec-panel", className="panel executive-panel", children=[
-                html.Div(className="executive-header", children=[
-                    dcc.Loading(type="dot", color=core.COLORS["green"], parent_className="executive-title",
+            # Two side-by-side boxes: farm summary and export report.
+            html.Div(className="summary-row", children=[
+                html.Section(id="exec-panel", className="panel executive-panel", children=[
+                    dcc.Loading(type="dot", color=core.COLORS["green"],
                                 children=html.Div(id="exec-title")),
-                    html.Div(className="export-box", children=[
-                        html.Div("Export report", className="export-title"),
-                        html.P("One landscape page per test with chart, summary table and commentary.",
-                               className="subtle"),
-                        dcc.Checklist(id="export-genie", className="check", value=["genie"], options=[
-                            {"label": " Add a Genie trend commentary page at the end (takes up to a minute)",
-                             "value": "genie"}]),
-                        html.Div(className="btn-row", children=[
-                            html.Button("Prepare PDF / Word export", id="btn-prepare", className="btn btn-primary"),
-                            html.Button("Download PDF", id="btn-pdf", className="btn btn-light", disabled=True),
-                            html.Button("Download Word", id="btn-docx", className="btn btn-light", disabled=True),
-                            html.Button("Download summary (CSV)", id="btn-csv", className="btn btn-light"),
-                        ]),
-                        dcc.Loading(type="dot", color=core.COLORS["green"],
-                                    children=html.Div(id="export-msg", className="subtle export-msg")),
+                ]),
+                html.Section(className="panel export-panel", children=[
+                    html.H2("Export report"),
+                    html.P("One landscape page per test with chart, summary table and commentary.",
+                           className="subtle"),
+                    dcc.Checklist(id="export-genie", className="check", value=["genie"], options=[
+                        {"label": " Add a Genie trend commentary page at the end (takes up to a minute)",
+                         "value": "genie"}]),
+                    html.Div(className="btn-row", children=[
+                        html.Button("Prepare PDF / Word export", id="btn-prepare", className="btn btn-primary"),
+                        html.Button("Download PDF", id="btn-pdf", className="btn btn-light", disabled=True),
+                        html.Button("Download Word", id="btn-docx", className="btn btn-light", disabled=True),
+                        html.Button("Download summary (CSV)", id="btn-csv", className="btn btn-light"),
                     ]),
+                    dcc.Loading(type="dot", color=core.COLORS["green"],
+                                children=html.Div(id="export-msg", className="subtle export-msg")),
                 ]),
             ]),
             html.Nav(className="tabs", children=[

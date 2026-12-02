@@ -144,19 +144,17 @@ body{
 .check input{accent-color:var(--rd-green)}
 .export-msg{margin-top:10px; min-height:18px}
 
-/* Export controls inside the farm summary panel (right-hand side) */
-.export-box{flex:0 1 620px; display:flex; flex-direction:column; align-items:flex-end; text-align:right;
-  border-left:1px solid var(--line); padding-left:18px}
-.export-title{font-size:15px; font-weight:800; color:var(--rd-dark); margin-bottom:2px}
-.export-box .subtle{font-size:13px; margin-bottom:6px}
-.export-box .btn-row{justify-content:flex-end; margin-top:8px; gap:8px}
-.export-box .btn{padding:7px 12px; font-size:13px}
-.export-box .export-msg{margin-top:6px; min-height:0}
-@media (max-width:1000px){
-  .export-box{flex-basis:100%; align-items:flex-start; text-align:left; border-left:0; padding-left:0;
-    border-top:1px solid var(--line); padding-top:12px}
-  .export-box .btn-row{justify-content:flex-start}
-}
+/* Farm summary + Export report: two separate boxes side by side, both left aligned */
+.summary-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px;
+  margin-bottom:16px; align-items:stretch}
+.summary-row .panel{margin-bottom:0}
+.export-panel{padding:18px; border-top:6px solid var(--rd-lime); text-align:left}
+.export-panel h2{font-size:17px; margin:0 0 4px; color:var(--rd-dark)}
+.export-panel .subtle{font-size:13px; margin-bottom:8px}
+.export-panel .btn-row{justify-content:flex-start; margin-top:10px; gap:8px}
+.export-panel .btn{padding:7px 12px; font-size:13px}
+.export-panel .export-msg{margin-top:8px; min-height:0}
+@media (max-width:1000px){ .summary-row{grid-template-columns:1fr} }
 
 /* Genie chat */
 .chat{display:flex; flex-direction:column; gap:12px; margin:12px 0; min-height:40px}
