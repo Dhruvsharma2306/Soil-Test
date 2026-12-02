@@ -350,7 +350,6 @@ def render_report(*args):
     n_in = statuses.count("good")
     n_rated = sum(s != "none" for s in statuses)
     pill = "status-good" if n_in == n_rated else ("status-watch" if n_in >= n_rated / 2 else "status-bad")
-    n_samples = sel["sample_year"]["sample_name"].nunique()
     exec_panel = [
         html.Div(className="executive-header", children=[
             html.Div(className="executive-title", children=[
@@ -359,14 +358,6 @@ def render_report(*args):
             ]),
             html.Span(f"{n_in} of {n_rated} tests within optimum (latest year)",
                       className=f"status-pill {pill}"),
-        ]),
-        html.Div(className="kpi-row", children=[
-            html.Div(className="kpi", children=[html.Span("Tests"), html.Strong(len(sel["tests"]))]),
-            html.Div(className="kpi", children=[html.Span("Sample names"), html.Strong(n_samples)]),
-            html.Div(className="kpi", children=[html.Span("Lab samples"),
-                                                html.Strong(sel["df"]["if_sample_number"].nunique())]),
-            html.Div(className="kpi", children=[html.Span("Test years"),
-                                                html.Strong(sel["annual"]["cal_year"].nunique())]),
         ]),
     ]
     cards = [test_card(t, sel) for t in sel["tests"]]
