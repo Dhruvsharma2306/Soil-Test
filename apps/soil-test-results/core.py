@@ -194,10 +194,9 @@ def build_chart(test: str, sample_year: pd.DataFrame, annual: pd.DataFrame, rng)
     ))
 
     years = [str(y) for y in sorted(avg["cal_year"].unique())]
+    # No chart title on screen: the card header already shows the test name and optimum range.
     fig.update_layout(
-        title=dict(text=rng["chart_title"] if rng is not None else test, x=0.5,
-                   font=dict(size=15, color=COLORS["dark"])),
-        height=420, margin=dict(l=48, r=20, t=56, b=40),
+        height=400, margin=dict(l=48, r=20, t=24, b=40),
         plot_bgcolor="white", paper_bgcolor="white",
         font=dict(family=FONT, size=12, color=COLORS["ink"]),
         legend=dict(orientation="h", yanchor="bottom", y=-0.25, x=0.5, xanchor="center"),
