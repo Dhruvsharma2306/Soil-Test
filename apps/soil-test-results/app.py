@@ -23,6 +23,12 @@ server = app.server
 EXPORTS: dict = {}  # export_id -> {"pdf": bytes, "docx": bytes, "name": str}
 YEARS = list(range(FIRST_YEAR, date.today().year + 1))
 
+# Default selection on page load, so the report opens straight away (override in app.yaml env).
+DEFAULT_FARM_TYPE = os.getenv("DEFAULT_FARM_TYPE", "__all__")
+DEFAULT_SEGMENT = os.getenv("DEFAULT_SEGMENT", "Kauri")
+DEFAULT_MANAGER = os.getenv("DEFAULT_MANAGER", "Lilli Hansen")
+DEFAULT_FARM = int(os.getenv("DEFAULT_FARM", "321730"))  # TAWAI TRUST
+
 
 # ------------------------------------------------------------------ helpers
 def opts(values):
@@ -138,6 +144,21 @@ def chat_bubbles(messages):
         *render_parts(m["parts"])]) for m in messages]
 
 
+def default_selection(o: pd.DataFrame) -> dict:
+    """Defaults for the filters; each falls back to All / no farm if it is not in the data."""
+    d = {"farm_type": DEFAULT_FARM_TYPE, "segment": DEFAULT_SEGMENT, "manager": DEFAULT_MANAGER,
+         "farm": DEFAULT_FARM}
+    for key, col in (("farm_type", "farm_type"), ("segment", "customer_segment"),
+                     ("manager", "agri_manager_name")):
+        if d[key] != "__all__" and d[key] not in set(o[col].dropna()):
+            d[key] = "__all__"
+    scoped = narrow(narrow(narrow(o, "farm_type", d["farm_type"]), "customer_segment", d["segment"]),
+                    "agri_manager_name", d["manager"])
+    if d["farm"] not in set(scoped["customer_number"].astype(int)):
+        d["farm"] = None
+    return d
+
+
 # ------------------------------------------------------------------- layout
 def hero():
     return html.Header(id="hero", className="hero crisp-hero", children=[
@@ -170,6 +191,7 @@ def layout():
                 "Genie space (genie-space) resources to the app.", className="warn")))])
     o = core.load_filter_options()
     dd = dict(clearable=False)
+    d = default_selection(o)
     return html.Div(id="app-root", children=[
         dcc.Store(id="active-tab", data="report"),
         dcc.Store(id="genie-state", data={"context": None, "conversation_id": None, "messages": []}),
@@ -181,12 +203,13 @@ def layout():
                 filter_cell("Test year from", dcc.Dropdown(id="f-year-from", options=opts(YEARS), value=YEARS[0], **dd)),
                 filter_cell("Test year to", dcc.Dropdown(id="f-year-to", options=opts(YEARS), value=YEARS[-1], **dd)),
                 filter_cell("Farm type", dcc.Dropdown(id="f-farm-type", options=with_all(o["farm_type"].dropna().unique()),
-                                                      value="__all__", **dd)),
-                filter_cell("Customer segment", dcc.Dropdown(id="f-segment", value="__all__", **dd)),
-                filter_cell("Agri manager", dcc.Dropdown(id="f-manager", value="__all__", **dd)),
+                                                      value=d["farm_type"], **dd)),
+                filter_cell("Customer segment", dcc.Dropdown(id="f-segment", value=d["segment"], **dd)),
+                filter_cell("Agri manager", dcc.Dropdown(id="f-manager", value=d["manager"], **dd)),
                 html.Div(className="filter-cell filter-wide", children=[
                     html.Label("Farm", className="filter-label"),
-                    dcc.Dropdown(id="f-farm", placeholder="Type a farm name or number...", searchable=True)]),
+                    dcc.Dropdown(id="f-farm", value=d["farm"], searchable=True,
+                                 placeholder="Type a farm name or number...")]),
                 filter_cell("Core length", dcc.Dropdown(id="f-core", **dd)),
             ]),
             html.Section(id="detail-filters", className="panel filters filters-detail", children=[

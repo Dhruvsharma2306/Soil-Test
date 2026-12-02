@@ -7,3 +7,12 @@ env:
     valueFrom: sql-warehouse
   - name: GENIE_SPACE_ID
     valueFrom: genie-space
+  # Filters pre-selected when the app opens (use __all__ for All)
+  - name: DEFAULT_FARM_TYPE
+    value: "__all__"
+  - name: DEFAULT_SEGMENT
+    value: "Kauri"
+  - name: DEFAULT_MANAGER
+    value: "Lilli Hansen"
+  - name: DEFAULT_FARM
+    value: "321730"
