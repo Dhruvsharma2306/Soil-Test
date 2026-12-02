@@ -14,7 +14,7 @@ from dash import ALL, Dash, Input, Output, State, ctx, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
 import core
-from core import CAVEAT, DEFAULT_CORE_LENGTH, FIRST_YEAR
+from core import DEFAULT_CORE_LENGTH, FIRST_YEAR
 
 app = Dash(__name__, title="Soil Test Results & Trends", update_title=None,
            suppress_callback_exceptions=True)
@@ -107,11 +107,6 @@ def test_card(test, sel):
                 config={"displayModeBar": False, "responsive": True})),
             html.Div(className="side-cell", children=[
                 table_html(core.summary_table(test, sel["annual"])),
-                html.Div(className="commentary", children=[
-                    html.Div("Commentary", className="commentary-title"),
-                    html.P(core.test_commentary(test, sel["sample_year"], sel["annual"], rng)),
-                ]),
-                html.P(CAVEAT, className="axis-note"),
             ]),
         ]),
     ])
@@ -232,7 +227,7 @@ def layout():
                 ]),
                 html.Section(className="panel export-panel", children=[
                     html.H2("Export report"),
-                    html.P("One landscape page per test with chart, summary table and commentary.",
+                    html.P("One landscape page per test with chart and summary table.",
                            className="subtle"),
                     dcc.Checklist(id="export-genie", className="check", value=["genie"], options=[
                         {"label": " Add a Genie trend commentary page at the end (takes up to a minute)",

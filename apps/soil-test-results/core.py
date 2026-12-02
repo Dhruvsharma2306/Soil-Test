@@ -336,8 +336,7 @@ def export_pages(tests, sample_year, annual, farm_ranges) -> list:
     for test in tests:
         rng = farm_ranges.loc[test] if test in farm_ranges.index else None
         pages.append({"test": test, "png": chart_png(test, sample_year, annual, rng),
-                      "table": summary_table(test, annual),
-                      "commentary": test_commentary(test, sample_year, annual, rng)})
+                      "table": summary_table(test, annual)})
     return pages
 
 
@@ -465,9 +464,7 @@ def build_pdf(pages: list, title: str, subtitle: str, genie_text: str | None = N
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(COLORS["dark"])),
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
             ("ALIGN", (1, 0), (-1, -1), "CENTER")]))
-        story += [Spacer(1, 0.2 * cm), tbl, Spacer(1, 0.3 * cm),
-                  Paragraph(f"<b>Commentary:</b> {p['commentary']}", body), Spacer(1, 0.1 * cm),
-                  Paragraph(f"<i>{CAVEAT}</i>", small)]
+        story += [Spacer(1, 0.2 * cm), tbl]
         if i < len(pages) - 1:
             story.append(PageBreak())
     if genie_text:
@@ -519,11 +516,6 @@ def build_docx(pages: list, title: str, subtitle: str, genie_text: str | None = 
                 for para in cell.paragraphs:
                     for run in para.runs:
                         run.font.size = Pt(8.5)
-        para = doc.add_paragraph()
-        para.add_run("Commentary: ").bold = True
-        para.add_run(p["commentary"])
-        cav = doc.add_paragraph().add_run(CAVEAT)
-        cav.italic, cav.font.size = True, Pt(8.5)
         if i < len(pages) - 1:
             doc.add_page_break()
     if genie_text:
